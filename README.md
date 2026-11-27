@@ -1,18 +1,16 @@
-# Sister Memory — local stdio core
+# Sister Memory
 
-## FINAL ARCHIVE RELEASE — v0.1.0
+Minimal local-first SQLite memory store and stdio MCP server for coding agents, built on Node.js built-in `node:sqlite` and `@modelcontextprotocol/sdk`.
 
-This is the final archive of the currently completed public scope, dated 2026-10-14. It does not imply future maintenance, production maturity, commercial validation, or renewed development.
+**Status:** Experimental, not maintained
 
-Only the previously isolated Store, stdio Server, synthetic tests and dependency metadata are released. Production databases/WAL/SHM, chats/events, PCE ledger, collectors, hooks, startup configuration, credentials, backups and private Git history are excluded. Full-platform capture is PARTIAL, not completed by this core release. Production remains PARTIAL_STABLE_PARKED.
+## Why
 
-See CHANGELOG.md, RELEASE_NOTES.md, RELEASE_ASSETS.md, PUBLIC_FILE_MANIFEST.json and SHA256SUMS for release scope, validation and integrity records.
+Coding agents lose durable project preferences, decisions, and recurring facts across sessions unless they are written to a persistent local store. Cloud-hosted memory services add external network dependencies and privacy surface area for local coding workflows. Sister Memory isolates a small stdio-only MCP server (`src/server.mjs`) backed by a single local SQLite file (`src/store.mjs`) supporting namespaced storage, hybrid full-text/substring recall, superseding history, and soft deletion.
 
-A small local SQLite memory store and MCP stdio server. It supports remember, recall, context assembly, list/status, and soft deletion, with namespaces and source metadata.
+## Quickstart
 
-## Install and run
-
-Node.js 24 is recommended (minimum 22.13). In a fresh checkout:
+Requires Node.js 24+ (minimum `22.13` for built-in `node:sqlite`). From the repository root:
 
 ```sh
 npm ci --ignore-scripts
@@ -20,14 +18,18 @@ npm test
 node src/server.mjs --stdio
 ```
 
-Configure an MCP client to launch `node` with the absolute path to `src/server.mjs` and `--stdio`. Set `SISTER_MEMORY_DB` to a new disposable database path for a trial. With no override, the server creates `data/sister-memory.sqlite` inside this checkout. Never point a trial at your existing production database.
+To connect from an MCP client, launch `node /absolute/path/to/src/server.mjs --stdio` and set `SISTER_MEMORY_DB` to a dedicated SQLite file path (defaults to `data/sister-memory.sqlite` inside the checkout). Exposed MCP tools: `remember`, `recall`, `memory_context`, `list_memories`, `forget_memory`, and `memory_status`.
 
-The published server only supports stdio; HTTP/dashboard code is excluded. This reduces the public snapshot's network surface. Tests use synthetic content and temporary databases, including a real MCP client/server round trip.
+## Findings
 
-## Publication boundary
+Verification checks recorded in [VALIDATION.md](VALIDATION.md): `npm test` runs `5/5` passing Node test cases (`test/store.test.mjs`, `test/mcp.test.mjs`), covering a live stdio MCP client/server `remember` → `recall` round trip on a temporary SQLite database, normalized content deduplication, CJK substring and tag search, superseding record history, and idempotent soft deletion.
 
-Only the standalone store, stdio server, two tests, package metadata and existing MIT license are included. No production SQLite files, personal memories, chats, capture logs, backups, credentials, caches, hooks or global configuration are bundled. Installed PCE, browser capture/OpenMem, global collector, and platform adapters are excluded.
+## Limitations
 
-This is a manual local memory core. It does **not** provide full cross-platform automatic capture or canonical PCE admission. Existing real-platform integration has unverified portions; internal tests cannot establish Desktop/browser/Claude/Hermes capture. Text supplied to the store is retained as given; callers must avoid secrets. Soft deletion is not secure erasure of SQLite pages or backups. No automatic service installation is performed.
+- **Manual MCP calls only:** Contains only the standalone SQLite store and stdio MCP server; automatic cross-app session capture, hooks, browser collectors, and HTTP/dashboard endpoints are not included (`--http` is explicitly rejected).
+- **Plain-text local storage & soft delete:** Supplied text is stored unencrypted in SQLite, and `forget_memory` marks rows `deleted` without scrubbing underlying SQLite pages or WAL files—do not store secrets, tokens, or credentials.
+- **Unmaintained experimental module:** Published as a static `v0.1.0` core (`package-lock.json` is not actively updated).
 
-See VALIDATION.md and THIRD_PARTY.md. Questions and bug reports are welcome in [Issues](https://github.com/laolao-dev/sister-memory/issues).
+## License
+
+Licensed under [MIT](LICENSE) (see [THIRD_PARTY.md](THIRD_PARTY.md)).
